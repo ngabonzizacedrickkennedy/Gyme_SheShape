@@ -71,6 +71,8 @@ public class GymProgramServiceImpl implements GymProgramService {
                 .collect(Collectors.toList());
     }
 
+    // UPDATE THESE TWO METHODS IN: sheShape/src/main/java/com/sheshape/service/impl/GymProgramServiceImpl.java
+
     @Override
     @Transactional
     public GymProgramDto createGymProgram(GymProgramDto gymProgramDto) {
@@ -101,6 +103,35 @@ public class GymProgramServiceImpl implements GymProgramService {
         program.setIsActive(gymProgramDto.getIsActive() != null ? gymProgramDto.getIsActive() : true);
         program.setTrainer(trainer);
 
+        // NEW: Set category
+        if (gymProgramDto.getCategory() != null && !gymProgramDto.getCategory().isEmpty()) {
+            try {
+                program.setCategory(GymProgram.ProgramCategory.valueOf(gymProgramDto.getCategory()));
+            } catch (IllegalArgumentException e) {
+                throw new BadRequestException("Invalid category: " + gymProgramDto.getCategory());
+            }
+        }
+
+        // NEW: Set tags
+        if (gymProgramDto.getTags() != null && !gymProgramDto.getTags().isEmpty()) {
+            program.setTags(gymProgramDto.getTags());
+        }
+
+        // NEW: Set target goals
+        if (gymProgramDto.getTargetGoals() != null && !gymProgramDto.getTargetGoals().isEmpty()) {
+            program.setTargetGoals(gymProgramDto.getTargetGoals());
+        }
+
+        // NEW: Set equipment needed
+        if (gymProgramDto.getEquipmentNeeded() != null && !gymProgramDto.getEquipmentNeeded().isEmpty()) {
+            program.setEquipmentNeeded(gymProgramDto.getEquipmentNeeded());
+        }
+
+        // NEW: Set body focus
+        if (gymProgramDto.getBodyFocus() != null && !gymProgramDto.getBodyFocus().isEmpty()) {
+            program.setBodyFocus(gymProgramDto.getBodyFocus());
+        }
+
         GymProgram savedProgram = gymProgramRepository.save(program);
 
         return new GymProgramDto(savedProgram);
@@ -123,39 +154,58 @@ public class GymProgramServiceImpl implements GymProgramService {
             throw new AccessDeniedException("You cannot update this gym program");
         }
 
-        // Update program
-        if (gymProgramDto.getTitle() != null) {
-            program.setTitle(gymProgramDto.getTitle());
+        // Update fields
+        program.setTitle(gymProgramDto.getTitle());
+        program.setDescription(gymProgramDto.getDescription());
+
+        // Update difficulty level
+        try {
+            program.setDifficultyLevel(GymProgram.DifficultyLevel.valueOf(gymProgramDto.getDifficultyLevel()));
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Invalid difficulty level: " + gymProgramDto.getDifficultyLevel());
         }
 
-        if (gymProgramDto.getDescription() != null) {
-            program.setDescription(gymProgramDto.getDescription());
-        }
-
-        if (gymProgramDto.getDifficultyLevel() != null) {
-            try {
-                program.setDifficultyLevel(GymProgram.DifficultyLevel.valueOf(gymProgramDto.getDifficultyLevel()));
-            } catch (IllegalArgumentException e) {
-                throw new BadRequestException("Invalid difficulty level: " + gymProgramDto.getDifficultyLevel());
-            }
-        }
-
-        if (gymProgramDto.getDurationDays() != null) {
-            program.setDurationDays(gymProgramDto.getDurationDays());
-        }
-
-        if (gymProgramDto.getPrice() != null) {
-            program.setPrice(gymProgramDto.getPrice());
-        }
+        program.setDurationDays(gymProgramDto.getDurationDays());
+        program.setPrice(gymProgramDto.getPrice());
 
         if (gymProgramDto.getIsActive() != null) {
             program.setIsActive(gymProgramDto.getIsActive());
+        }
+
+        // NEW: Update category
+        if (gymProgramDto.getCategory() != null && !gymProgramDto.getCategory().isEmpty()) {
+            try {
+                program.setCategory(GymProgram.ProgramCategory.valueOf(gymProgramDto.getCategory()));
+            } catch (IllegalArgumentException e) {
+                throw new BadRequestException("Invalid category: " + gymProgramDto.getCategory());
+            }
+        }
+
+        // NEW: Update tags
+        if (gymProgramDto.getTags() != null) {
+            program.setTags(gymProgramDto.getTags());
+        }
+
+        // NEW: Update target goals
+        if (gymProgramDto.getTargetGoals() != null) {
+            program.setTargetGoals(gymProgramDto.getTargetGoals());
+        }
+
+        // NEW: Update equipment needed
+        if (gymProgramDto.getEquipmentNeeded() != null) {
+            program.setEquipmentNeeded(gymProgramDto.getEquipmentNeeded());
+        }
+
+        // NEW: Update body focus
+        if (gymProgramDto.getBodyFocus() != null) {
+            program.setBodyFocus(gymProgramDto.getBodyFocus());
         }
 
         GymProgram updatedProgram = gymProgramRepository.save(program);
 
         return new GymProgramDto(updatedProgram);
     }
+
 
     @Override
     @Transactional

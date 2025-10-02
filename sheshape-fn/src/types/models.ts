@@ -21,6 +21,32 @@ export interface GymSession {
   createdAt: string;
   updatedAt: string;
 }
+export interface GymProgram {
+  id: number;
+  title: string;
+  description?: string;
+  difficultyLevel: 'BEGINNER' | 'INTERMEDIATE' | 'ADVANCED' | 'EXPERT';
+  durationDays: number;
+  price: number;
+  isActive: boolean;
+  trainerId: number;
+  trainer?: User;
+  sessions?: GymSession[];
+  totalSessions?: number;
+  enrolledCount?: number;
+  rating?: number;
+  imageUrl?: string;
+  
+  // NEW FIELDS - matching backend
+  category?: string;
+  tags?: string[];
+  targetGoals?: string[];
+  equipmentNeeded?: string[];
+  bodyFocus?: string[];
+  
+  createdAt: string;
+  updatedAt: string;
+}
 export interface UserGymProgram {
   id: number;
   userId: number;

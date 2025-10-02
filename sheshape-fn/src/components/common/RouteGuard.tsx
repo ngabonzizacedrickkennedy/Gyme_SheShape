@@ -1,14 +1,15 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/AuthContext';
-import { LoadingSpinner } from '@/components/common/LoadingSpinner';
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/context/AuthContext";
+import { LoadingSpinner } from "@/components/common/LoadingSpinner";
 
 interface RouteGuardProps {
   children: React.ReactNode;
   requireAuth?: boolean;
   requireRole?: string;
+  allowedRoles?: string[];
   requireCompleteProfile?: boolean;
   redirectTo?: string;
 }
@@ -18,7 +19,7 @@ export function RouteGuard({
   requireAuth = true,
   requireRole,
   requireCompleteProfile = false,
-  redirectTo = '/login'
+  redirectTo = "/login",
 }: RouteGuardProps) {
   const { user, isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
@@ -36,33 +37,50 @@ export function RouteGuard({
     // Check role requirement
     if (requireRole && user?.role !== requireRole) {
       // Redirect based on user's actual role
-      if (user?.role === 'ADMIN') {
-        router.push('/admin');
+      if (user?.role === "ADMIN") {
+        router.push("/admin");
       } else if (isAuthenticated) {
-        router.push('/dashboard');
+        router.push("/dashboard");
       } else {
-        router.push('/login');
+        router.push("/login");
       }
       return;
     }
 
     // Check complete profile requirement
-    if (requireCompleteProfile && user && (!user.profile?.firstName || !user.profile?.lastName)) {
-      router.push('/profile-setup');
+    if (
+      requireCompleteProfile &&
+      user &&
+      (!user.profile?.firstName || !user.profile?.lastName)
+    ) {
+      router.push("/profile-setup");
       return;
     }
 
     // If user has complete profile but is on profile setup page, redirect to dashboard
-    if (user && user.profile?.firstName && user.profile?.lastName && window.location.pathname === '/profile-setup') {
-      if (user.role === 'ADMIN') {
-        router.push('/admin');
+    if (
+      user &&
+      user.profile?.firstName &&
+      user.profile?.lastName &&
+      window.location.pathname === "/profile-setup"
+    ) {
+      if (user.role === "ADMIN") {
+        router.push("/admin");
       } else {
-        router.push('/dashboard');
+        router.push("/dashboard");
       }
       return;
     }
-
-  }, [user, isAuthenticated, isLoading, requireAuth, requireRole, requireCompleteProfile, redirectTo, router]);
+  }, [
+    user,
+    isAuthenticated,
+    isLoading,
+    requireAuth,
+    requireRole,
+    requireCompleteProfile,
+    redirectTo,
+    router,
+  ]);
 
   // Show loading spinner while checking auth
   if (isLoading) {
@@ -84,7 +102,11 @@ export function RouteGuard({
   }
 
   // If complete profile is required and user doesn't have it, don't render anything (redirect is happening)
-  if (requireCompleteProfile && user && (!user.profile?.firstName || !user.profile?.lastName)) {
+  if (
+    requireCompleteProfile &&
+    user &&
+    (!user.profile?.firstName || !user.profile?.lastName)
+  ) {
     return null;
   }
 
